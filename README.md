@@ -92,16 +92,10 @@ The system handles duplicate `eventId` values with the following logic:
     │ (Accept)│    └──────┬───────────┬───┘
     └─────────┘           │ Same      │ Different
                           ▼           ▼
-                    ┌──────────┐  ┌──────────────────┐
-                    │ DEDUPE   │  │ Compare Received │
-                    │ (Ignore) │  │ Times            │
-                    └──────────┘  └──┬────────────┬──┘
-                                     │ Newer      │ Older
-                                     ▼            ▼
-                                ┌─────────┐  ┌────────┐
-                                │ UPDATE  │  │ IGNORE │
-                                │         │  │(Dedupe)│
-                                └─────────┘  └────────┘
+                    ┌──────────┐  ┌─────────┐
+                    │ DEDUPE   │  │ UPDATE  │
+                    │ (Ignore) │  │ (New)   │
+                    └──────────┘  └─────────┘
 ```
 
 ### Payload Comparison
@@ -114,21 +108,22 @@ The system handles duplicate `eventId` values with the following logic:
 - `factoryId`
 - `lineId`
 
-**Note**: `receivedTime` is NOT part of the payload hash because it's set by the service.
+**Note**: `receivedTime` is NOT part of the payload hash. The service always sets `receivedTime` to `Instant.now()` when receiving events, ignoring any value from the request payload.
 
 ### Update Decision Logic
 
 ```java
 if (eventId exists) {
     if (payloadHash equals existingHash) {
-        → DEDUPE (ignore)
+        → DEDUPE (ignore - identical event)
     } else {
-        if (newReceivedTime > existingReceivedTime) {
-            → UPDATE (overwrite with new data)
-        } else {
-            → IGNORE (keep existing data)
-        }
+        → UPDATE (different payload, update with new data)
+        // receivedTime is set by service to current time
     }
+} else {
+    → INSERT (new event)
+    // receivedTime is set by service to current time
+}
 } else {
     → INSERT (new event)
 }

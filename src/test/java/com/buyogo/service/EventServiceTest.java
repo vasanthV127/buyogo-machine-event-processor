@@ -120,15 +120,15 @@ class EventServiceTest {
     }
     
     @Test
-    void test3_differentPayloadOlderReceivedTime_shouldBeIgnored() {
-        // Arrange
+    void test3_differentPayloadSecondRequest_shouldUpdate() {
+        // Arrange - receivedTime is set by service, not from request
         Instant now = Instant.now();
         
-        // First insert with newer receivedTime
+        // First insert
         EventRequest event1 = EventRequest.builder()
             .eventId("E-3")
             .eventTime(now)
-            .receivedTime(now.plusSeconds(10))
+            .receivedTime(now) // Will be ignored by service
             .machineId("M-001")
             .durationMs(2000L)
             .defectCount(1)
@@ -136,14 +136,14 @@ class EventServiceTest {
         
         eventService.ingestBatch(List.of(event1));
         
-        // Second insert with different payload but older receivedTime
+        // Second request with different payload
         EventRequest event2 = EventRequest.builder()
             .eventId("E-3")
             .eventTime(now)
-            .receivedTime(now) // Older
+            .receivedTime(now.minusSeconds(100)) // Will be ignored - service sets Instant.now()
             .machineId("M-001")
-            .durationMs(1000L)
-            .defectCount(0)
+            .durationMs(3000L) // Changed
+            .defectCount(2) // Changed
             .build();
         
         // Act
@@ -151,12 +151,12 @@ class EventServiceTest {
         
         // Assert
         assertEquals(0, response.getAccepted());
-        assertEquals(1, response.getDeduped());
-        assertEquals(0, response.getUpdated());
+        assertEquals(0, response.getDeduped());
+        assertEquals(1, response.getUpdated()); // Should update since payload is different
         
         MachineEvent existing = repository.findByEventId("E-3").orElseThrow();
-        assertEquals(2000L, existing.getDurationMs()); // Original value retained
-        assertEquals(1, existing.getDefectCount()); // Original value retained
+        assertEquals(3000L, existing.getDurationMs()); // Updated value
+        assertEquals(2, existing.getDefectCount()); // Updated value
     }
     
     @Test
@@ -258,8 +258,9 @@ class EventServiceTest {
     @Test
     void test7_startEndBoundaryCorrectness_inclusiveExclusive() {
         // Arrange
-        Instant start = Instant.parse("2026-01-15T00:00:00Z");
-        Instant end = Instant.parse("2026-01-15T06:00:00Z");
+        Instant now = Instant.now();
+        Instant start = now.minus(1, ChronoUnit.HOURS);
+        Instant end = now.plus(5, ChronoUnit.HOURS);
         
         // Event at start (inclusive - should be included)
         EventRequest event1 = EventRequest.builder()
@@ -372,8 +373,9 @@ class EventServiceTest {
     @Test
     void test10_statsWarningStatus_whenDefectRateGreaterOrEqualTwo() {
         // Arrange
-        Instant start = Instant.parse("2026-01-15T00:00:00Z");
-        Instant end = Instant.parse("2026-01-15T06:00:00Z");
+        Instant now = Instant.now();
+        Instant start = now.minus(1, ChronoUnit.HOURS);
+        Instant end = now.plus(5, ChronoUnit.HOURS);
         
         EventRequest event = EventRequest.builder()
             .eventId("E-13")

@@ -76,16 +76,11 @@ public class EventService {
                     // Identical payload - dedupe
                     response.setDeduped(response.getDeduped() + 1);
                 } else {
-                    // Different payload - check receivedTime
-                    if (event.getReceivedTime().isAfter(existing.getReceivedTime())) {
-                        // Update
-                        updateEvent(existing, event);
-                        repository.save(existing);
-                        response.setUpdated(response.getUpdated() + 1);
-                    } else {
-                        // Older receivedTime - ignore
-                        response.setDeduped(response.getDeduped() + 1);
-                    }
+                    // Different payload - update with new data
+                    // receivedTime is set by service (Instant.now()), not from request
+                    updateEvent(existing, event);
+                    repository.save(existing);
+                    response.setUpdated(response.getUpdated() + 1);
                 }
             } else {
                 // New event - insert
