@@ -1,0 +1,52 @@
+[
+  {
+    "eventId": "E-1",
+    "eventTime": "2026-01-13T10:00:00.000Z",
+    "receivedTime": "2026-01-13T10:00:01.000Z",
+    "machineId": "M-001",
+    "durationMs": 1500,
+    "defectCount": 0,
+    "factoryId": "F01",
+    "lineId": "L-001"
+  },
+  {
+    "eventId": "E-2",
+    "eventTime": "2026-01-13T10:05:00.000Z",
+    "receivedTime": "2026-01-13T10:05:01.000Z",
+    "machineId": "M-001",
+    "durationMs": 2000,
+    "defectCount": 1,
+    "factoryId": "F01",
+    "lineId": "L-001"
+  },
+  {
+    "eventId": "E-3",
+    "eventTime": "2026-01-13T10:10:00.000Z",
+    "receivedTime": "2026-01-13T10:10:01.000Z",
+    "machineId": "M-002",
+    "durationMs": 1800,
+    "defectCount": 0,
+    "factoryId": "F01",
+    "lineId": "L-002"
+  },
+  {
+    "eventId": "E-4",
+    "eventTime": "2026-01-13T10:15:00.000Z",
+    "receivedTime": "2026-01-13T10:15:01.000Z",
+    "machineId": "M-001",
+    "durationMs": 1200,
+    "defectCount": -1,
+    "factoryId": "F01",
+    "lineId": "L-001"
+  },
+  {
+    "eventId": "E-5",
+    "eventTime": "2026-01-13T10:20:00.000Z",
+    "receivedTime": "2026-01-13T10:20:01.000Z",
+    "machineId": "M-003",
+    "durationMs": 3000,
+    "defectCount": 2,
+    "factoryId": "F01",
+    "lineId": "L-003"
+  }
+]
